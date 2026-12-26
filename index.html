@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>W D Bazar - Online Grocery & Dairy | Forbesganj</title>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --accent: #ff8f00;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  .brand p { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+  .badge-free {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  .search-bar { margin-top: 10px; }
+  .search-bar input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+  }
+  .categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 14px 4px;
+    scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    background: white;
+    border: 1px solid #d1d5db;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cat-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .prod-img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eef2f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .prod-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+  .prod-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .prod-unit-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--primary);
+    background: #e8f5e9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .prod-price { font-size: 15px; font-weight: 800; color: #111827; margin: 6px 0 8px; }
+  .add-btn {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .qty-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #e8f5e9;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .qty-box button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .qty-box span { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+  /* Floating Cart Bar */
+  .cart-bar {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    background: var(--primary);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 12px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    z-index: 200;
+    cursor: pointer;
+  }
+  .cart-bar.show { display: flex; }
+  .cart-info { font-size: 14px; font-weight: 700; }
+  .cart-sub { font-size: 11px; opacity: 0.9; }
+
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 300;
+    align-items: flex-end;
+  }
+  .modal.open { display: flex; }
+  .modal-sheet {
+    background: white;
+    width: 100%;
+    max-height: 90vh;
+    border-radius: 18px 18px 0 0;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .close-btn { background: #eee; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .form-group { margin-top: 10px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .form-group input, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .whatsapp-btn {
+    width: 100%;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>🛒 W D BAZAR</h1>
+      <p>Jumman Chowk, Ward No. 1, Forbesganj</p>
+    </div>
+    <span class="badge-free">3 KM Free Delivery</span>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search Milk, Grocery, Atta, Dal..." oninput="renderProducts()">
+  </div>
+</header>
+
+<div class="categories" id="catContainer"></div>
+<div class="grid" id="productGrid"></div>
+
+<div class="cart-bar" id="cartBar" onclick="openCart()">
+  <div>
+    <div class="cart-info" id="cartCountText">0 Items | ₹0</div>
+    <div class="cart-sub">Tap to review order & checkout</div>
+  </div>
+  <div style="font-weight:800; font-size:15px;">View Cart →</div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>Your Cart (<span id="modalCounter">0</span>)</h3>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cartItemsList"></div>
+    <div style="margin-top:12px; font-size:16px; font-weight:800; text-align:right;" id="modalTotal">Total: ₹0</div>
+
+    <div class="form-group">
+      <label>Customer Name *</label>
+      <input type="text" id="custName" placeholder="Apna naam likhein">
+    </div>
+    <div class="form-group">
+      <label>Mobile Number *</label>
+      <input type="tel" id="custPhone" placeholder="10-digit mobile number">
+    </div>
+    <div class="form-group">
+      <label>Delivery Address (Within 3 km Forbesganj) *</label>
+      <textarea id="custAddress" rows="2" placeholder="Mohalla, Ward No., Landmark"></textarea>
+    </div>
+    <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">📲 Order on WhatsApp</button>
+  </div>
+</div>
+
+<script>
+const SHOP_WHATSAPP = "917779998885";
+
+// Products with exact units requested:
+// Amul Shakti: Liter (5 Liter = ₹345 -> ₹69/Liter)
+// Amul S&T: Liter (₹58/Liter)
+// Amul Taza & 300ml S&T: Piece
+const PRODUCTS = [
+  { id: 1, name: "Amul Shakti Milk", category: "Dairy", unit: "Liter", step: 1, price: 69, note: "5 Liter = ₹345", emoji: "🥛", img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80" },
+  { id: 2, name: "Amul S&T Milk", category: "Dairy", unit: "Liter", step: 1, price: 58, note: "Per Liter Rate", emoji: "🥛", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&q=80" },
+  { id: 3, name: "Amul Taaza Pouch", category: "Dairy", unit: "Piece", step: 1, price: 28, note: "500ml Pack", emoji: "🧃", img: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=400&q=80" },
+  { id: 4, name: "Amul 300ml S&T", category: "Dairy", unit: "Piece", step: 1, price: 18, note: "300ml Pouch", emoji: "🥛", img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80" },
+  { id: 5, name: "Aashirvaad Shudh Chakki Atta", category: "Grocery", unit: "Piece", step: 1, price: 235, note: "5 kg Bag", emoji: "🌾", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80" },
+  { id: 6, name: "Fortune Sunlite Refined Oil", category: "Grocery", unit: "Piece", step: 1, price: 135, note: "1 Liter Pouch", emoji: "🌻", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80" },
+  { id: 7, name: "Tata Salt Iodized", category: "Grocery", unit: "Piece", step: 1, price: 28, note: "1 kg Pack", emoji: "🧂", img: "https://images.unsplash.com/photo-1626197031507-c17099753214?w=400&q=80" },
+  { id: 8, name: "Arhar / Toor Dal", category: "Grocery", unit: "Piece", step: 1, price: 165, note: "1 kg Pack", emoji: "🍲", img: "https://images.unsplash.com/photo-1585996746425-d711b6423438?w=400&q=80" }
+];
+
+let selectedCategory = "All";
+let cart = {}; // { id: qty }
+
+function renderCategories() {
+  const cats = ["All", ...new Set(PRODUCTS.map(p => p.category))];
+  const container = document.getElementById("catContainer");
+  container.innerHTML = cats.map(c =>
+    `<button class="cat-btn ${c === selectedCategory ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function setCat(cat) {
+  selectedCategory = cat;
+  renderCategories();
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = PRODUCTS.filter(p =>
+    (selectedCategory === "All" || p.category === selectedCategory) &&
+    p.name.toLowerCase().includes(q)
+  );
+
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = filtered.map(p => {
+    const qty = cart[p.id] || 0;
+    const unitLabel = p.unit === "Liter" ? "Liter" : "Piece";
+    return `
+      <div class="card">
+        <div>
+          <div class="prod-img">
+            <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='${p.emoji}';">
+          </div>
+          <div class="prod-title">${p.name}</div>
+          <span class="prod-unit-tag">Unit: ${unitLabel} (${p.note})</span>
+          <div class="prod-price">₹${p.price} / ${unitLabel}</div>
+        </div>
+        ${qty === 0
+          ? `<button class="add-btn" onclick="updateQty(${p.id}, 1)">+ Add (${unitLabel})</button>`
+          : `<div class="qty-box">
+               <button onclick="updateQty(${p.id}, -1)">-</button>
+               <span>${qty} ${unitLabel}</span>
+               <button onclick="updateQty(${p.id}, 1)">+</button>
+             </div>`
+        }
+      </div>
+    `;
+  }).join("");
+  updateCartBar();
+}
+
+function updateQty(id, delta) {
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) delete cart[id];
+  else cart[id] = next;
+  renderProducts();
+  if (document.getElementById("cartModal").classList.contains("open")) {
+    renderCartModal();
+  }
+}
+
+function updateCartBar() {
+  let totalItems = 0;
+  let totalAmount = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    const prod = PRODUCTS.find(p => p.id == id);
+    if (prod) {
+      totalItems += qty;
+      totalAmount += prod.price * qty;
+    }
+  }
+  const bar = document.getElementById("cartBar");
+  if (totalItems > 0) {
+    bar.classList.add("show");
+    document.getElementById("cartCountText").innerText = `${totalItems} Unit(s) in Cart | ₹${totalAmount}`;
+  } else {
+    bar.classList.remove("show");
+  }
+}
+
+function openCart() {
+  document.getElementById("cartModal").classList.add("open");
+  renderCartModal();
+}
+
+function closeCart() {
+  document.getElementById("cartModal").classList.remove("open");
+}
+
+function renderCartModal() {
+  const list = document.getElementById("cartItemsList");
+  let html = "";
+  let total = 0;
+  let count = 0;
+
+  for (const [id, qty] of Object.entries(cart)) {
+    const p = PRODUCTS.find(item => item.id == id);
+    if (!p) continue;
+    const sub = p.price * qty;
+    total += sub;
+    count += qty;
+    html += `
+      <div class="cart-item">
+        <div>
+          <div style="font-weight:700; font-size:14px;">${p.name}</div>
+          <div style="font-size:12px; color:#555;">₹${p.price} × ${qty} ${p.unit} = <b>₹${sub}</b></div>
+        </div>
+        <div class="qty-box" style="width:110px;">
+          <button onclick="updateQty(${p.id}, -1)">-</button>
+          <span>${qty} ${p.unit === 'Liter' ? 'L' : 'Pc'}</span>
+          <button onclick="updateQty(${p.id}, 1)">+</button>
+        </div>
+      </div>
+    `;
+  }
+  list.innerHTML = html || "<p>Cart is empty</p>";
+  document.getElementById("modalCounter").innerText = count;
+  document.getElementById("modalTotal").innerText = `Grand Total: ₹${total}`;
+}
+
+function sendWhatsAppOrder() {
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const addr = document.getElementById("custAddress").value.trim();
+
+  if (!name || !phone || !addr) {
+    alert("Kripya apna Naam, Mobile Number aur Address bharein.");
+    return;
+  }
+
+  let lines = ["*🛒 NEW ORDER - W D BAZAR*", "--------------------------"];
+  let total = 0;
+  let idx = 1;
+
+  for (const [id, qty] of Object.entries(cart)) {
+    const p = PRODUCTS.find(item => item.id == id);
+    if (!p) continue;
+    const sub = p.price * qty;
+    total += sub;
+    lines.push(`${idx}. ${p.name} — *${qty} ${p.unit}* (₹${sub})`);
+    idx++;
+  }
+
+  lines.push("--------------------------");
+  lines.push(`*Total Bill: ₹${total}* (Free Delivery within 3 km)`);
+  lines.push(`*Name:* ${name}`);
+  lines.push(`*Mobile:* ${phone}`);
+  lines.push(`*Address:* ${addr}`);
+
+  const url = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(url, "_blank");
+}
+
+renderCategories();
+renderProducts();
+</script>
+</body>
+</html>
